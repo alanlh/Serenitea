@@ -23,6 +23,7 @@ async function addTask(page: Page, name: string) {
 }
 
 test('offline calendar and task CRUD, reload, and Files-style backup round-trip', async ({ page, context }) => {
+  await page.clock.setFixedTime(new Date('2026-12-27T10:00:00Z'))
   await installed(page)
   await context.setOffline(true)
   await nav(page, 'Calendar').click()
@@ -84,10 +85,12 @@ test('offline calendar and task CRUD, reload, and Files-style backup round-trip'
   await page.getByRole('button', { name: 'Clear completed' }).click()
   await expect(page.getByText('No completed tasks yet.')).toBeVisible()
   await nav(page, 'Calendar').click()
+  const lunchEntries = page.getByText('Sunday lunch', { exact: true })
+  await expect(lunchEntries).toHaveCount(2)
   await day.getByRole('button', { name: /Sunday lunch/ }).click()
   page.once('dialog', dialog => dialog.accept())
   await page.getByRole('button', { name: 'Delete event' }).click()
-  await expect(page.getByText('Sunday lunch')).toBeHidden()
+  await expect(lunchEntries).toHaveCount(0)
 
   await nav(page, 'Settings').click()
   await picker.setInputFiles({ name: 'restore.json', mimeType: 'application/json', buffer: await readFile(backupFile) })
