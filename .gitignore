@@ -1,0 +1,7 @@
+node_modules/
+.local-npm-cache/
+dist/
+playwright-report/
+test-results/
+release-*/
+*.local
